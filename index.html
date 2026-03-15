@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deadlock Bug Tracker Map</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+  <body>
+<div class="background-effect"></div>
+
+<div class="container">
+    <header class="header">
+        <div class="header-top">
+            <h1>🐛 DEADLOCK BUG TRACKER 🐛</h1>
+            
+            <!-- Блок авторизации -->
+            <div class="auth-section">
+                <div id="userInfo" style="display: none;">
+                    <span id="userNameDisplay" class="user-name"></span>
+                    <button id="logoutBtn" class="logout-btn">Выйти</button>
+                </div>
+                
+                <div id="loginForm" class="login-form">
+                    <input type="text" id="username" placeholder="Ваше имя" class="auth-input">
+                    <input type="password" id="password" placeholder="Пароль (для админа)" class="auth-input">
+                    <button id="loginBtn" class="login-btn">Войти</button>
+                </div>
+            </div>
+        </div>
+        <p class="subtitle">Интерактивная карта багов • Кликните на любой квадрат чтобы отметить проблему</p>
+    </header>
+
+    <!-- Карта -->
+    <div class="map-wrapper">
+        <div class="map-container">
+            <canvas id="mapCanvas"></canvas>
+            
+            <!-- Информация над картой -->
+            <div class="map-overlay">
+                <div class="coordinates-info">
+                    <span class="label">Квадрат:</span>
+                    <span class="value" id="hoverCoords">—</span>
+                </div>
+                <div class="stats">
+                    <span class="stat-item">
+                        <span class="stat-label">Всего:</span>
+                        <span class="stat-value" id="totalMarks">0</span>
+                    </span>
+                    <span class="stat-item">
+                        <span class="stat-label">Критических:</span>
+                        <span class="stat-value" id="activeMarks">0</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Легенда -->
+        <div class="map-legend">
+            <div class="legend-item">
+                <span class="legend-color" style="background: #f44336;"></span>
+                <span>Критический</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #ff9800;"></span>
+                <span>Высокий</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #FFC107;"></span>
+                <span>Средний</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #4CAF50;"></span>
+                <span>Низкий</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления бага -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🐛 Отметить баг в квадрате <span id="coordDisplay" class="highlight"></span></h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="uploadForm">
+                <input type="hidden" id="tileX">
+                <input type="hidden" id="tileY">
+                
+                <div class="form-group">
+                    <label>📸 Скриншот бага</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="image" accept="image/*" required>
+                        <div class="file-input-preview" id="imagePreview">
+                            Нажмите для выбора файла
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label>👤 Ваш ник</label>
+                        <input type="text" id="uploadedBy" required>
+                    </div>
+                    
+                    <div class="form-group half">
+                        <label>🐛 Тип бага</label>
+                        <select id="bugType">
+                            <option value="graphical">Графический</option>
+                            <option value="gameplay">Геймплейный</option>
+                            <option value="performance">Производительность</option>
+                            <option value="crash">Вылет игры</option>
+                            <option value="other">Другое</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>📝 Описание</label>
+                    <textarea id="description" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>⚠️ Серьезность</label>
+                    <div class="severity-options">
+                        <label class="severity-option">
+                            <input type="radio" name="severity" value="low" checked>
+                            <span class="severity-badge low">Низкая</span>
+                        </label>
+                        <label class="severity-option">
+                            <input type="radio" name="severity" value="medium">
+                            <span class="severity-badge medium">Средняя</span>
+                        </label>
+                        <label class="severity-option">
+                            <input type="radio" name="severity" value="high">
+                            <span class="severity-badge high">Высокая</span>
+                        </label>
+                        <label class="severity-option">
+                            <input type="radio" name="severity" value="critical">
+                            <span class="severity-badge critical">Критическая</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">📌 Отметить баг</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно для просмотра бага -->
+    <div id="infoModal" class="modal">
+        <div class="modal-content" id="infoModalContent">
+            <!-- Динамическое содержимое -->
+        </div>
+    </div>
+
+    <!-- Список багов -->
+    <div class="recent-bugs">
+        <div class="section-header">
+            <h2>📋 Последние баги</h2>
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">Все</button>
+                <button class="filter-btn" data-filter="critical">Критические</button>
+                <button class="filter-btn" data-filter="high">Высокие</button>
+                <button class="filter-btn" data-filter="medium">Средние</button>
+                <button class="filter-btn" data-filter="low">Низкие</button>
+            </div>
+        </div>
+        <div id="tilesList" class="bugs-grid"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
